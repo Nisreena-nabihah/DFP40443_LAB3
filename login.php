@@ -22,4 +22,5 @@ require __DIR__ . '/header.php';
  <input type="password" id="password" name="password" class="form-control mb-3" required>
  <button type="submit" class="btn btn-primary w-100">Log Masuk</button>
 </form>
-<?php require __DIR__ . '/footer.php'; ?
+<?php require __DIR__ . '/footer.php';
+?>
