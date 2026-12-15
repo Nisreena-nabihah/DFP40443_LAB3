@@ -1,36 +1,25 @@
 <?php
-use function Dfp40443\load_users;
+use function Dfp40443\alert;
 
-require_once __DIR__ . '/session_guard.php';
 require_once __DIR__ . '/helpers.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
- header('Location: login.php');
- exit;
-}
-
-// Validasi input pada pelayan | Validate input on the server
-$email = (string) filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
-$password = (string) filter_input(INPUT_POST, 'password');
-
-try {
- $users = load_users(__DIR__ . '/users.php');
-} catch (\RuntimeException $ex) {
- // Butiran untuk pembangun sahaja | Details for developers only
- error_log($ex->getMessage());
- header('Location: login.php?error=system');
- exit;
-}
-
-$user = $users[$email] ?? null;
-if ($user && password_verify($password, $user['hash'])) {
- session_regenerate_id(true); // ID sesi baharu selepas log masuk | new session ID
- $_SESSION['authenticated'] = true;
- $_SESSION['name'] = $user['name'];
- $_SESSION['last_activity'] = time();
- header('Location: dashboard.php');
- exit;
-}
-
-header('Location: login.php?error=invalid');
-exit;
+$messages = [
+ 'invalid' => 'E-mel atau kata laluan salah.',
+ 'login' => 'Sila log masuk dahulu.',
+ 'timeout' => 'Sesi telah tamat. Sila log masuk semula.',
+ 'system' => 'Ralat sistem. Sila cuba sebentar lagi.',
+];
+$error = (string) filter_input(INPUT_GET, 'error');
+$title = 'Log Masuk';
+require __DIR__ . '/header.php';
+?>
+<h1 class="h3 mb-3">Log Masuk</h1>
+<?= isset($messages[$error]) ? alert($messages[$error]) : '' ?>
+<form method="post" action="login_action.php">
+ <label for="email" class="form-label">E-mel</label>
+ <input type="email" id="email" name="email" class="form-control mb-3" required>
+ <label for="password" class="form-label">Kata laluan</label>
+ <input type="password" id="password" name="password" class="form-control mb-3" required>
+ <button type="submit" class="btn btn-primary w-100">Log Masuk</button>
+</form>
+<?php require __DIR__ . '/footer.php'; ?
